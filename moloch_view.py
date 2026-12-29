@@ -32,8 +32,12 @@ def get_ctx_result(provides, result):
     if provides == "get pcap":
         # If error occurs while converting epoch to iso time format
         try:
-            param["start_time"] = "{}Z".format(datetime.utcfromtimestamp(int(param["start_time"])).isoformat())
-            param["end_time"] = "{}Z".format(datetime.utcfromtimestamp(int(param["end_time"])).isoformat())
+            param["start_time"] = "{}Z".format(
+                datetime.utcfromtimestamp(int(param["start_time"])).isoformat()
+            )
+            param["end_time"] = "{}Z".format(
+                datetime.utcfromtimestamp(int(param["end_time"])).isoformat()
+            )
         except:
             ctx_result["data"] = {}
             return ctx_result
