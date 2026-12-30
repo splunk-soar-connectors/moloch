@@ -27,7 +27,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 from requests.auth import HTTPDigestAuth
 
-from moloch_consts import *
+import moloch_consts as consts
 
 
 class RetVal(tuple):
@@ -61,14 +61,14 @@ class MolochConnector(BaseConnector):
         config = self.get_config()
 
         # Access values in asset config by the name
-        self._server_url = config[MOLOCH_CONFIG_SERVER_URL].strip("/")
-        self._port = config.get(MOLOCH_CONFIG_PORT, 8005)
-        self._username = config[MOLOCH_CONFIG_USERNAME]
-        self._password = config[MOLOCH_CONFIG_PASSWORD]
-        self._verify_server_cert = config.get(MOLOCH_VERIFY_SERVER_CERT, True)
+        self._server_url = config[consts.MOLOCH_CONFIG_SERVER_URL].strip("/")
+        self._port = config.get(consts.MOLOCH_CONFIG_PORT, 8005)
+        self._username = config[consts.MOLOCH_CONFIG_USERNAME]
+        self._password = config[consts.MOLOCH_CONFIG_PASSWORD]
+        self._verify_server_cert = config.get(consts.MOLOCH_VERIFY_SERVER_CERT, True)
 
         # Custom validation for IP address
-        self.set_validator(MOLOCH_PARAM_IP, self._is_ip)
+        self.set_validator(consts.MOLOCH_PARAM_IP, self._is_ip)
 
         return phantom.APP_SUCCESS
 
@@ -83,7 +83,7 @@ class MolochConnector(BaseConnector):
         try:
             ipaddress.ip_address(UnicodeDammit(ip_address).unicode_markup)
         except Exception as e:
-            self.debug_print(MOLOCH_INVALID_IP, e)
+            self.debug_print(consts.MOLOCH_INVALID_IP, e)
             return False
 
         return True
@@ -322,32 +322,32 @@ class MolochConnector(BaseConnector):
         """
 
         action_result = self.add_action_result(ActionResult(dict(param)))
-        self.save_progress(MOLOCH_TEST_CONNECTION)
+        self.save_progress(consts.MOLOCH_TEST_CONNECTION)
 
         # Validate port
         if not str(self._port).isdigit() or int(self._port) not in list(range(0, 65536)):
-            self.save_progress(MOLOCH_TEST_CONNECTIVITY_FAILED)
+            self.save_progress(consts.MOLOCH_TEST_CONNECTIVITY_FAILED)
             return action_result.set_status(
                 phantom.APP_ERROR,
-                status_message=f"{MOLOCH_CONNECTING_ERROR_MSG}. {MOLOCH_INVALID_CONFIG_PORT}",
+                status_message=f"{consts.MOLOCH_CONNECTING_ERROR_MSG}. {consts.MOLOCH_INVALID_CONFIG_PORT}",
             )
 
         params = {"length": 1}
-        endpoint = f":{self._port}{MOLOCH_TEST_CONNECTIVITY_ENDPOINT}"
+        endpoint = f":{self._port}{consts.MOLOCH_TEST_CONNECTIVITY_ENDPOINT}"
 
         # make REST call
         ret_val, _response = self._make_rest_call(
             endpoint=endpoint,
             params=params,
             action_result=action_result,
-            timeout=MOLOCH_TEST_CONNECTIVITY_TIMEOUT,
+            timeout=consts.MOLOCH_TEST_CONNECTIVITY_TIMEOUT,
         )
 
         if phantom.is_fail(ret_val):
-            self.save_progress(MOLOCH_TEST_CONNECTIVITY_FAILED)
+            self.save_progress(consts.MOLOCH_TEST_CONNECTIVITY_FAILED)
             return action_result.get_status()
 
-        self.save_progress(MOLOCH_TEST_CONNECTIVITY_PASSED)
+        self.save_progress(consts.MOLOCH_TEST_CONNECTIVITY_PASSED)
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _handle_get_pcap(self, param):
@@ -363,59 +363,59 @@ class MolochConnector(BaseConnector):
 
         # Validate port
         if not str(self._port).isdigit() or int(self._port) not in list(range(0, 65536)):
-            self.debug_print(MOLOCH_INVALID_CONFIG_PORT)
+            self.debug_print(consts.MOLOCH_INVALID_CONFIG_PORT)
             return action_result.set_status(
-                phantom.APP_ERROR, status_message=MOLOCH_INVALID_CONFIG_PORT
+                phantom.APP_ERROR, status_message=consts.MOLOCH_INVALID_CONFIG_PORT
             )
 
         # Get parameters
-        start_time = param[MOLOCH_JSON_START_TIME]
-        end_time = param[MOLOCH_JSON_END_TIME]
-        source_ip = param.get(MOLOCH_JSON_SOURCE_IP)
-        dest_ip = param.get(MOLOCH_JSON_DESTINATION_IP)
-        hostname = param.get(MOLOCH_JSON_HOSTNAME)
-        custom_query = param.get(MOLOCH_JSON_CUSTOM_QUERY)
-        limit = param.get(MOLOCH_JSON_LIMIT, 50)
+        start_time = param[consts.MOLOCH_JSON_START_TIME]
+        end_time = param[consts.MOLOCH_JSON_END_TIME]
+        source_ip = param.get(consts.MOLOCH_JSON_SOURCE_IP)
+        dest_ip = param.get(consts.MOLOCH_JSON_DESTINATION_IP)
+        hostname = param.get(consts.MOLOCH_JSON_HOSTNAME)
+        custom_query = param.get(consts.MOLOCH_JSON_CUSTOM_QUERY)
+        limit = param.get(consts.MOLOCH_JSON_LIMIT, 50)
 
         # Validate start_time parameter
         try:
             start_time = int(float(start_time))
         except:
-            self.debug_print(MOLOCH_INVALID_START_TIME)
+            self.debug_print(consts.MOLOCH_INVALID_START_TIME)
             return action_result.set_status(
-                phantom.APP_ERROR, status_message=MOLOCH_INVALID_START_TIME
+                phantom.APP_ERROR, status_message=consts.MOLOCH_INVALID_START_TIME
             )
 
         # Validate end_time parameter
         try:
             end_time = int(float(end_time))
         except:
-            self.debug_print(MOLOCH_INVALID_END_TIME)
+            self.debug_print(consts.MOLOCH_INVALID_END_TIME)
             return action_result.set_status(
-                phantom.APP_ERROR, status_message=MOLOCH_INVALID_END_TIME
+                phantom.APP_ERROR, status_message=consts.MOLOCH_INVALID_END_TIME
             )
 
         # Compare value of start_time and end_time
         if start_time >= end_time:
-            self.debug_print(MOLOCH_INVALID_TIME_RANGE)
+            self.debug_print(consts.MOLOCH_INVALID_TIME_RANGE)
             return action_result.set_status(
-                phantom.APP_ERROR, status_message=MOLOCH_INVALID_TIME_RANGE
+                phantom.APP_ERROR, status_message=consts.MOLOCH_INVALID_TIME_RANGE
             )
 
         # Validate parameter limit
         try:
             limit = int(float(limit))
         except:
-            self.debug_print(MOLOCH_INVALID_LIMIT_MSG)
+            self.debug_print(consts.MOLOCH_INVALID_LIMIT_MSG)
             return action_result.set_status(
-                phantom.APP_ERROR, status_message=MOLOCH_INVALID_LIMIT_MSG
+                phantom.APP_ERROR, status_message=consts.MOLOCH_INVALID_LIMIT_MSG
             )
 
         # Validate parameter limit
         if limit not in list(range(0, 2000001)):
-            self.debug_print(MOLOCH_INVALID_LIMIT_MSG)
+            self.debug_print(consts.MOLOCH_INVALID_LIMIT_MSG)
             return action_result.set_status(
-                phantom.APP_ERROR, status_message=MOLOCH_INVALID_LIMIT_MSG
+                phantom.APP_ERROR, status_message=consts.MOLOCH_INVALID_LIMIT_MSG
             )
 
         params = dict()
@@ -451,7 +451,7 @@ class MolochConnector(BaseConnector):
         if expression:
             params["expression"] = expression
 
-        endpoint = f":{self._port}{MOLOCH_GET_PCAP_ENDPOINT}"
+        endpoint = f":{self._port}{consts.MOLOCH_GET_PCAP_ENDPOINT}"
 
         # make REST call
         ret_val, _response = self._make_rest_call(
@@ -479,9 +479,9 @@ class MolochConnector(BaseConnector):
         if not os.path.getsize(temp_file_path):
             # Delete file
             os.unlink(temp_file_path)
-            self.debug_print(MOLOCH_NO_DATA_FOUND_MSG)
+            self.debug_print(consts.MOLOCH_NO_DATA_FOUND_MSG)
             return action_result.set_status(
-                phantom.APP_ERROR, status_message=MOLOCH_NO_DATA_FOUND_MSG
+                phantom.APP_ERROR, status_message=consts.MOLOCH_NO_DATA_FOUND_MSG
             )
 
         # Check if file is text file
@@ -517,7 +517,7 @@ class MolochConnector(BaseConnector):
         for file in vault_file_list:
             # If file name and file size are same file is duplicate
             if file.get("name") == filename and file.get("size") == os.path.getsize(temp_file_path):
-                self.debug_print(MOLOCH_FILE_ALREADY_AVAILABLE)
+                self.debug_print(consts.MOLOCH_FILE_ALREADY_AVAILABLE)
 
                 vault_file_details = {
                     phantom.APP_JSON_SIZE: file.get("size"),
@@ -564,16 +564,16 @@ class MolochConnector(BaseConnector):
 
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        port = param.get(MOLOCH_PARAM_PORT, 9200)
+        port = param.get(consts.MOLOCH_PARAM_PORT, 9200)
 
         # Validate port
         if not str(port).isdigit() or int(port) not in list(range(0, 65536)):
-            self.debug_print(MOLOCH_INVALID_PARAM_PORT)
+            self.debug_print(consts.MOLOCH_INVALID_PARAM_PORT)
             return action_result.set_status(
-                phantom.APP_ERROR, status_message=MOLOCH_INVALID_PARAM_PORT
+                phantom.APP_ERROR, status_message=consts.MOLOCH_INVALID_PARAM_PORT
             )
 
-        endpoint = f":{port}{MOLOCH_LIST_FIELDS_ENDPOINT}"
+        endpoint = f":{port}{consts.MOLOCH_LIST_FIELDS_ENDPOINT}"
 
         # make REST call
         ret_val, response = self._make_rest_call(endpoint=endpoint, action_result=action_result)
@@ -609,12 +609,12 @@ class MolochConnector(BaseConnector):
 
         # Validate port
         if not str(self._port).isdigit() or int(self._port) not in list(range(0, 65536)):
-            self.debug_print(MOLOCH_INVALID_CONFIG_PORT)
+            self.debug_print(consts.MOLOCH_INVALID_CONFIG_PORT)
             return action_result.set_status(
-                phantom.APP_ERROR, status_message=MOLOCH_INVALID_CONFIG_PORT
+                phantom.APP_ERROR, status_message=consts.MOLOCH_INVALID_CONFIG_PORT
             )
 
-        endpoint = f":{self._port}{MOLOCH_LIST_FILES_ENDPOINT}"
+        endpoint = f":{self._port}{consts.MOLOCH_LIST_FILES_ENDPOINT}"
 
         # make REST call
         ret_val, response = self._make_rest_call(endpoint=endpoint, action_result=action_result)
@@ -707,7 +707,7 @@ if __name__ == "__main__":
         login_url = BaseConnector._get_phantom_base_url() + "login"
         try:
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify, timeout=MOLOCH_DEFAULT_TIMEOUT)
+            r = requests.get(login_url, verify=verify, timeout=consts.MOLOCH_DEFAULT_TIMEOUT)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -721,7 +721,11 @@ if __name__ == "__main__":
 
             print("Logging into Platform to get the session id")
             r2 = requests.post(
-                login_url, verify=verify, data=data, headers=headers, timeout=MOLOCH_DEFAULT_TIMEOUT
+                login_url,
+                verify=verify,
+                data=data,
+                headers=headers,
+                timeout=consts.MOLOCH_DEFAULT_TIMEOUT,
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
