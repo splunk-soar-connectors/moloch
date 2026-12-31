@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 3.0.2 <br>
 Product Vendor: Moloch <br>
 Product Name: Moloch <br>
-Minimum Product Version: 5.1.0
+Minimum Product Version: 7.0.0
 
 This app integrates with Moloch to support various investigative actions
 
