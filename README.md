@@ -1,7 +1,7 @@
 # Moloch
 
 Publisher: Splunk Community <br>
-Connector Version: 3.0.2 <br>
+Connector Version: 3.1.0 <br>
 Product Vendor: Moloch <br>
 Product Name: Moloch <br>
 Minimum Product Version: 7.0.0
