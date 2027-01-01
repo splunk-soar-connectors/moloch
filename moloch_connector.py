@@ -126,7 +126,7 @@ class MolochConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         message = f"Status Code: {status_code}. Data from server:\n{error_text}\n"
@@ -380,7 +380,7 @@ class MolochConnector(BaseConnector):
         # Validate start_time parameter
         try:
             start_time = int(float(start_time))
-        except:
+        except BaseException:
             self.debug_print(consts.MOLOCH_INVALID_START_TIME)
             return action_result.set_status(
                 phantom.APP_ERROR, status_message=consts.MOLOCH_INVALID_START_TIME
@@ -389,7 +389,7 @@ class MolochConnector(BaseConnector):
         # Validate end_time parameter
         try:
             end_time = int(float(end_time))
-        except:
+        except BaseException:
             self.debug_print(consts.MOLOCH_INVALID_END_TIME)
             return action_result.set_status(
                 phantom.APP_ERROR, status_message=consts.MOLOCH_INVALID_END_TIME
@@ -405,7 +405,7 @@ class MolochConnector(BaseConnector):
         # Validate parameter limit
         try:
             limit = int(float(limit))
-        except:
+        except BaseException:
             self.debug_print(consts.MOLOCH_INVALID_LIMIT_MSG)
             return action_result.set_status(
                 phantom.APP_ERROR, status_message=consts.MOLOCH_INVALID_LIMIT_MSG
@@ -503,7 +503,7 @@ class MolochConnector(BaseConnector):
         # Remove special character defined in invalid_chars form filename
         try:
             filename = filename.translate(None, invalid_chars)
-        except:
+        except BaseException:
             # For Python v3 translate function expects a table for replacing the characters
             translate_table = {}
             for invalid_char in invalid_chars:

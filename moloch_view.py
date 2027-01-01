@@ -38,7 +38,7 @@ def get_ctx_result(provides, result):
             param["end_time"] = "{}Z".format(
                 datetime.utcfromtimestamp(int(param["end_time"])).isoformat()
             )
-        except:
+        except BaseException:
             ctx_result["data"] = {}
             return ctx_result
 
